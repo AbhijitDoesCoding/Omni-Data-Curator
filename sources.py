@@ -37,8 +37,8 @@ import aiofiles
 import httpx
 from bs4 import BeautifulSoup
 
-from .exceptions import DocumentLoadError, UnsupportedSourceError
-from .models import Document, DocumentType
+from exceptions import DocumentLoadError, UnsupportedSourceError
+from models import Document, DocumentType
 
 logger = logging.getLogger(__name__)
 

@@ -414,3 +414,106 @@ class Dataset(BaseEntity):
         default=0,
         description="Total number of TextChunks produced.",
     )
+
+
+# ---------------------------------------------------------------------------
+# Storage & export enumerations
+# ---------------------------------------------------------------------------
+
+
+class ExportFormat(str, Enum):
+    """Supported export file formats for ``DatasetExporter``.
+
+    Members:
+        JSONL: JSON Lines — one JSON object per line. HuggingFace standard.
+        CSV:   Comma-separated values for spreadsheet tooling.
+    """
+
+    JSONL = "jsonl"
+    CSV = "csv"
+
+
+# ---------------------------------------------------------------------------
+# Job tracking models
+# ---------------------------------------------------------------------------
+
+
+class JobStatus(str, Enum):
+    """Lifecycle state of a background ``ProcessingJob``.
+
+    Members:
+        PENDING:    Job created, not yet started.
+        PROCESSING: Pipeline actively running.
+        COMPLETED:  Pipeline finished; dataset is ready.
+        FAILED:     Pipeline terminated with an unrecoverable error.
+    """
+
+    PENDING = "pending"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class ProcessingJob(BaseEntity):
+    """Tracks the lifecycle and progress of a background pipeline job.
+
+    Created when a job is submitted via the API or CLI.  Updated by the
+    background pipeline as it moves through phases.
+
+    Attributes:
+        name:              Human-readable job label.
+        status:            Current ``JobStatus`` lifecycle state.
+        sources:           Original source paths / URLs submitted.
+        task_types:        ``TaskType`` values requested for generation.
+        progress:          Completion fraction in [0.0, 1.0].
+        total_chunks:      Total chunks to process (set after chunking).
+        processed_chunks:  Chunks processed so far.
+        dataset_id:        UUID of the resulting ``Dataset`` (set on completion).
+        error_message:     Human-readable error string (set on failure).
+        started_at:        UTC timestamp when processing began.
+        completed_at:      UTC timestamp when processing finished.
+    """
+
+    name: str = Field(description="Human-readable job label.")
+    status: JobStatus = Field(
+        default=JobStatus.PENDING,
+        description="Current lifecycle state of the job.",
+    )
+    sources: List[str] = Field(
+        default_factory=list,
+        description="Original source paths or URLs submitted.",
+    )
+    task_types: List[str] = Field(
+        default_factory=list,
+        description="TaskType values requested for generation.",
+    )
+    progress: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="Completion fraction in [0.0, 1.0].",
+    )
+    total_chunks: int = Field(
+        default=0,
+        description="Total chunks to process (populated after chunking).",
+    )
+    processed_chunks: int = Field(
+        default=0,
+        description="Number of chunks processed so far.",
+    )
+    dataset_id: Optional[uuid.UUID] = Field(
+        default=None,
+        description="UUID of the resulting Dataset (populated on completion).",
+    )
+    error_message: Optional[str] = Field(
+        default=None,
+        description="Human-readable error description (populated on failure).",
+    )
+    started_at: Optional[datetime] = Field(
+        default=None,
+        description="UTC timestamp when pipeline processing began.",
+    )
+    completed_at: Optional[datetime] = Field(
+        default=None,
+        description="UTC timestamp when pipeline processing finished.",
+    )

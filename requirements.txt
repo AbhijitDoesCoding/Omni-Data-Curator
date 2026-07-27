@@ -17,3 +17,11 @@ lxml>=5.0.0         # Fast lxml backend for BeautifulSoup4
 
 # Async file I/O for DocumentLoader
 aiofiles>=23.0.0
+
+# Phase 2
+# litellm>=1.40.0 (requires Rust to build; uncomment when ready)
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+typer>=0.12.0
+rich>=13.7.0
