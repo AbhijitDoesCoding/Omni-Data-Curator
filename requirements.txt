@@ -1,0 +1,19 @@
+# OmniData-Factory — Runtime Dependencies
+# =========================================
+# Install with: pip install -r requirements.txt
+
+# Core validation & serialisation
+pydantic>=2.0,<3.0
+
+# PDF parsing (PyMuPDF — imports as `fitz`)
+pymupdf>=1.24.0
+
+# Async HTTP client for WebLoader
+httpx>=0.27.0
+
+# HTML parsing for WebLoader and DocumentLoader
+beautifulsoup4>=4.12.0
+lxml>=5.0.0         # Fast lxml backend for BeautifulSoup4
+
+# Async file I/O for DocumentLoader
+aiofiles>=23.0.0
